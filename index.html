@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Docket — a card catalog for documentaries</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=Inter:wght@400;500;600&display=swap');
+
+:root{
+  --ink-navy:#14181D;
+  --vault:#1E232B;
+  --vault-line:#2B323C;
+  --manila:#EDE6D3;
+  --manila-dim:#E2D9C2;
+  --card-ink:#221F1A;
+  --card-ink-soft:#5B5344;
+  --stamp:#A8332B;
+  --cream:#F3EFE3;
+  --cream-soft:#C9C2AE;
+
+  --netflix:#C1272D;
+  --prime:#2E86AB;
+  --disney:#D9A82E;
+  --apple:#7C8792;
+  --hbo:#6C4F9E;
+  --jiohotstar:#1E8074;
+  --peacock:#A6447A;
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--ink-navy);
+  color:var(--cream);
+  font-family:'Inter',sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+
+.mono{font-family:'Space Mono',monospace;}
+.serif{font-family:'Source Serif 4',serif;}
+
+/* ---------- sprocket strip ---------- */
+.sprocket{
+  height:14px;
+  background-image:radial-gradient(circle, var(--ink-navy) 3px, var(--vault-line) 3.5px, transparent 4px);
+  background-size:26px 14px;
+  background-position:10px center;
+  background-repeat:repeat-x;
+  background-color:#0F1216;
+}
+
+/* ---------- hero ---------- */
+header.hero{
+  background:
+    radial-gradient(ellipse at 50% -10%, #1c2129 0%, var(--ink-navy) 60%);
+  padding:52px 24px 40px;
+  text-align:center;
+  border-bottom:1px solid var(--vault-line);
+}
+.eyebrow{
+  font-family:'Space Mono',monospace;
+  font-size:12px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--stamp);
+  margin:0 0 14px;
+}
+h1.title{
+  font-family:'Space Mono',monospace;
+  font-weight:700;
+  font-size:clamp(38px,8vw,64px);
+  letter-spacing:.04em;
+  margin:0 0 14px;
+  color:var(--cream);
+}
+p.tagline{
+  font-family:'Source Serif 4',serif;
+  font-size:18px;
+  color:var(--cream-soft);
+  max-width:520px;
+  margin:0 auto 26px;
+  line-height:1.5;
+}
+.stats{
+  display:flex;
+  justify-content:center;
+  gap:28px;
+  flex-wrap:wrap;
+  font-family:'Space Mono',monospace;
+  font-size:13px;
+  color:var(--cream-soft);
+}
+.stats b{color:var(--cream);font-size:15px;display:block;}
+
+/* ---------- controls ---------- */
+.controls{
+  max-width:1180px;
+  margin:0 auto;
+  padding:34px 24px 8px;
+}
+.search-row{
+  display:flex;
+  align-items:flex-end;
+  gap:20px;
+  flex-wrap:wrap;
+  margin-bottom:22px;
+}
+label.field-label{
+  font-family:'Space Mono',monospace;
+  font-size:11px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--cream-soft);
+  display:block;
+  margin-bottom:6px;
+}
+#search{
+  background:transparent;
+  border:none;
+  border-bottom:1px solid var(--vault-line);
+  color:var(--cream);
+  font-family:'Source Serif 4',serif;
+  font-size:17px;
+  padding:6px 2px;
+  width:280px;
+  max-width:100%;
+}
+#search:focus{outline:none;border-bottom-color:var(--stamp);}
+#search::placeholder{color:var(--cream-soft);opacity:.6;}
+
+#sort{
+  background:var(--vault);
+  border:1px solid var(--vault-line);
+  color:var(--cream);
+  font-family:'Inter',sans-serif;
+  font-size:13px;
+  padding:8px 10px;
+  border-radius:4px;
+}
+
+.reset-btn{
+  background:none;
+  border:1px solid var(--vault-line);
+  color:var(--cream-soft);
+  font-family:'Inter',sans-serif;
+  font-size:13px;
+  padding:8px 14px;
+  border-radius:4px;
+  cursor:pointer;
+  transition:border-color .15s, color .15s;
+}
+.reset-btn:hover{border-color:var(--stamp);color:var(--cream);}
+
+.filter-group{margin-bottom:18px;}
+.chip-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  border:1px solid var(--vault-line);
+  background:var(--vault);
+  color:var(--cream-soft);
+  font-family:'Inter',sans-serif;
+  font-size:13px;
+  font-weight:500;
+  padding:7px 12px 7px 10px;
+  border-radius:20px;
+  cursor:pointer;
+  transition:background .15s, color .15s, border-color .15s;
+}
+.chip svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.chip.active{
+  background:var(--stamp);
+  border-color:var(--stamp);
+  color:var(--cream);
+}
+.chip:focus-visible{outline:2px solid var(--stamp);outline-offset:2px;}
+.chip:hover:not(.active){border-color:var(--cream-soft);}
+
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:0 0 auto;}
+.chip.platform.active{color:var(--ink-navy);}
+
+.hint{
+  font-family:'Space Mono',monospace;
+  font-size:12px;
+  color:var(--cream-soft);
+  opacity:.7;
+  margin:4px 0 0;
+}
+
+/* ---------- results ---------- */
+.results-bar{
+  max-width:1180px;
+  margin:10px auto 0;
+  padding:0 24px;
+  font-family:'Space Mono',monospace;
+  font-size:12px;
+  color:var(--cream-soft);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+.grid{
+  max-width:1180px;
+  margin:0 auto;
+  padding:16px 24px 60px;
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(270px,1fr));
+  gap:20px;
+}
+
+.card{
+  position:relative;
+  background:var(--manila);
+  color:var(--card-ink);
+  border-radius:4px;
+  padding:20px 18px 16px;
+  box-shadow:0 6px 16px rgba(0,0,0,.28);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  animation:rise .3s ease both;
+}
+@keyframes rise{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+.card::before{
+  content:"";
+  position:absolute;
+  top:14px;left:14px;
+  width:9px;height:9px;
+  border-radius:50%;
+  background:var(--ink-navy);
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.6);
+}
+
+.card-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  padding-left:22px;
+}
+.call-number{
+  font-family:'Space Mono',monospace;
+  font-size:11px;
+  letter-spacing:.06em;
+  color:var(--card-ink-soft);
+}
+.year{
+  font-family:'Space Mono',monospace;
+  font-size:11px;
+  color:var(--card-ink-soft);
+}
+
+.card h3{
+  font-family:'Source Serif 4',serif;
+  font-weight:700;
+  font-size:19px;
+  margin:0;
+  padding-left:22px;
+  line-height:1.25;
+}
+
+.badge{
+  align-self:flex-start;
+  margin-left:22px;
+  background:var(--stamp);
+  color:var(--cream);
+  font-family:'Space Mono',monospace;
+  font-size:10.5px;
+  letter-spacing:.04em;
+  padding:3px 8px;
+  border-radius:2px;
+  transform:rotate(-2deg);
+  display:inline-block;
+}
+
+.blurb{
+  font-family:'Source Serif 4',serif;
+  font-size:14.5px;
+  line-height:1.5;
+  padding-left:22px;
+  color:var(--card-ink);
+}
+.voice{
+  font-family:'Inter',sans-serif;
+  font-style:italic;
+  font-size:12.5px;
+  color:var(--card-ink-soft);
+  padding-left:22px;
+}
+
+.tag-row{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  padding-left:22px;
+  margin-top:auto;
+}
+.tag{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  font-family:'Inter',sans-serif;
+  font-size:11.5px;
+  font-weight:500;
+  padding:4px 9px;
+  border-radius:20px;
+  background:rgba(34,31,26,.06);
+  color:var(--card-ink);
+}
+.tag svg{width:11px;height:11px;stroke:currentColor;fill:none;stroke-width:1.8;}
+.tag.platform-tag{color:#fff;}
+
+.empty{
+  grid-column:1/-1;
+  text-align:center;
+  padding:60px 20px;
+  font-family:'Source Serif 4',serif;
+  color:var(--cream-soft);
+}
+.empty button{
+  margin-top:14px;
+  background:var(--stamp);
+  border:none;
+  color:var(--cream);
+  font-family:'Inter',sans-serif;
+  padding:8px 16px;
+  border-radius:4px;
+  cursor:pointer;
+}
+
+footer{
+  border-top:1px solid var(--vault-line);
+  padding:28px 24px 40px;
+  max-width:1180px;
+  margin:0 auto;
+}
+footer p{
+  font-family:'Inter',sans-serif;
+  font-size:12.5px;
+  line-height:1.6;
+  color:var(--cream-soft);
+  max-width:760px;
+}
+footer p.small{opacity:.75;}
+
+@media (prefers-reduced-motion: reduce){
+  .card{animation:none;}
+  *{transition:none !important;}
+  html{scroll-behavior:auto;}
+}
+
+@media (max-width:520px){
+  .grid{grid-template-columns:1fr;}
+  .search-row{align-items:stretch;}
+  #search{width:100%;}
+}
+</style>
+</head>
+<body>
+
+<div class="sprocket"></div>
+<header class="hero">
+  <p class="eyebrow">Vol. 01 — Nonfiction</p>
+  <h1 class="title">DOCKET</h1>
+  <p class="tagline">A card catalog for the best documentaries streaming right now — filed by subject, and by which service actually has them.</p>
+  <div class="stats" id="stats"></div>
+</header>
+<div class="sprocket"></div>
+
+<div class="controls">
+  <div class="search-row">
+    <div>
+      <label class="field-label" for="search">Search the catalog</label>
+      <input id="search" type="text" placeholder="Title, topic, person…">
+    </div>
+    <div>
+      <label class="field-label" for="sort">Order by</label>
+      <select id="sort">
+        <option value="featured">Featured</option>
+        <option value="newest">Newest first</option>
+        <option value="az">A–Z</option>
+      </select>
+    </div>
+    <button class="reset-btn" id="resetBtn">Clear all filters</button>
+  </div>
+
+  <div class="filter-group">
+    <label class="field-label">Subject</label>
+    <div class="chip-row" id="genreChips"></div>
+  </div>
+
+  <div class="filter-group">
+    <label class="field-label">Streaming service</label>
+    <div class="chip-row" id="platformChips"></div>
+    <p class="hint">Call numbers on each card read SUBJECT · SERVICE · ENTRY — e.g. NATR·NFLX·002 is a nature title on Netflix.</p>
+  </div>
+</div>
+
+<div class="results-bar">
+  <span id="resultsCount"></span>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<footer>
+  <p><strong style="color:var(--cream)">A note on availability.</strong> Streaming rights rotate constantly and catalogs differ by region — this index reflects what was airing as compiled in early August 2026. If a title has moved, a quick search on the service itself or on JustWatch will confirm where it landed. Titles credited to Disney+/Hulu are National Geographic co-productions and typically live on both.</p>
+  <p class="small">Watching from India: JioHotstar also carries a large slice of the Disney+/Hulu and HBO catalogue listed here under its own library, in addition to its originals — worth checking there first.</p>
+</footer>
+
+<script>
+const ICONS = {
+  nature: '<path d="M12 3C7 3 3.5 7 3.5 12c0 5 3.7 8.6 8.5 9 4.8-.4 8.5-4 8.5-9C20.5 7 17 3 12 3z"/><path d="M12 21V11"/>',
+  crime: '<circle cx="10" cy="10" r="6"/><line x1="14.5" y1="14.5" x2="20" y2="20"/>',
+  history: '<circle cx="12" cy="9" r="5"/><path d="M9 13l-2 7 5-3 5 3-2-7"/>',
+  biography: '<rect x="9" y="3" width="6" height="10" rx="3"/><path d="M6 11a6 6 0 0 0 12 0"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="8" y1="21" x2="16" y2="21"/>',
+  sports: '<path d="M12 3l2.6 5.9L21 9.6l-4.6 4.2L17.6 21 12 17.7 6.4 21l1.2-7.2L3 9.6l6.4-.7L12 3z"/>',
+  science: '<path d="M10 3h4"/><path d="M10 3v5.5L4.8 18a2 2 0 0 0 1.7 3h10.9a2 2 0 0 0 1.7-3L14 8.5V3"/><path d="M7.5 14h9"/>',
+  culture: '<circle cx="12" cy="12" r="9"/><path d="M15 9l-2 5-5 2 2-5 5-2z"/>',
+  social: '<circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><line x1="3" y1="12" x2="21" y2="12"/>'
+};
+
+const GENRES = {
+  nature:   {label:"Nature & Wildlife",        code:"NATR"},
+  crime:    {label:"True Crime",               code:"CRIM"},
+  history:  {label:"History & War",            code:"HIST"},
+  biography:{label:"Biography & Music",        code:"BIOG"},
+  sports:   {label:"Sports",                   code:"SPRT"},
+  science:  {label:"Science, Space & Tech",    code:"SCIE"},
+  culture:  {label:"Food, Travel & Culture",   code:"CULT"},
+  social:   {label:"Social & Political",       code:"SOCL"}
+};
+
+const PLATFORMS = {
+  netflix:    {label:"Netflix",                       code:"NFLX", color:"var(--netflix)"},
+  prime:      {label:"Prime Video",                   code:"PRIM", color:"var(--prime)"},
+  disney:     {label:"Disney+ / Hulu (Nat Geo)",      code:"DSNY", color:"var(--disney)"},
+  apple:      {label:"Apple TV+",                     code:"APTV", color:"var(--apple)"},
+  hbo:        {label:"HBO Max",                       code:"HBOM", color:"var(--hbo)"},
+  jiohotstar: {label:"JioHotstar",                    code:"JIOH", color:"var(--jiohotstar)"},
+  peacock:    {label:"Peacock",                       code:"PCOK", color:"var(--peacock)"}
+};
+
+const DATA = [
+{t:"Our Planet", y:"2019", g:["nature"], p:["netflix"], v:"Narrated by David Attenborough", b:"An eight-part portrait of Earth's remaining wild spaces, shot across every continent to show what's still worth protecting.", badge:null},
+{t:"My Octopus Teacher", y:"2020", g:["nature"], p:["netflix"], v:"Featuring Craig Foster", b:"A free-diver's year-long bond with a wild octopus off South Africa's coast becomes a meditation on curiosity and loss.", badge:"Oscar winner"},
+{t:"Chasing Coral", y:"2017", g:["nature","science"], p:["netflix"], v:"Director: Jeff Orlowski", b:"Divers and scientists rig time-lapse cameras underwater to catch coral reefs dying in real time.", badge:"Emmy winner"},
+{t:"Seaspiracy", y:"2021", g:["nature","social"], p:["netflix"], v:"Director: Ali Tabrizi", b:"A deep dive into the environmental and human costs of commercial fishing that unsettled a lot of pescatarians.", badge:null},
+{t:"The Elephant Whisperers", y:"2022", g:["nature"], p:["netflix"], v:"Director: Kartiki Gonsalves", b:"A Tamil Nadu couple raise an orphaned elephant calf as their own, filmed with real tenderness in the Mudumalai forests.", badge:"Oscar winner (short)"},
+{t:"Free Solo", y:"2018", g:["nature","sports"], p:["disney"], v:"Directors: Chai Vasarhelyi & Jimmy Chin", b:"Climber Alex Honnold attempts to scale Yosemite's 3,000-foot El Capitan with no rope and no margin for error.", badge:"Oscar winner"},
+{t:"Ocean with David Attenborough", y:"2025", g:["nature"], p:["disney"], v:"Narrated by David Attenborough", b:"A career-capping survey of ocean life, and the damage decades of industrial fishing have done to it.", badge:"Critics Choice winner"},
+{t:"Great Migrations", y:"2010", g:["nature"], p:["disney"], v:null, b:"Seven episodes tracking the epic seasonal journeys of penguins, wildebeest, whales and more across the globe.", badge:null},
+{t:"Ghost Elephants", y:"2026", g:["nature"], p:["disney"], v:"Directed & narrated by Werner Herzog", b:"Herzog follows a Nat Geo explorer and a crew of trackers chasing sightings of elephants long rumored to be myth.", badge:"New in 2026"},
+{t:"Prehistoric Planet", y:"2022", g:["nature","science"], p:["apple"], v:"Narrated by David Attenborough", b:"Dinosaurs rendered with blockbuster-grade CGI and treated like ordinary wildlife-documentary subjects.", badge:null},
+{t:"All That Breathes", y:"2022", g:["nature","social"], p:["hbo"], v:"Director: Shaunak Sen", b:"Two brothers running a makeshift bird hospital in Delhi keep saving black kites falling from the city's toxic sky.", badge:"Oscar nominee"},
+
+{t:"Making a Murderer", y:"2015", g:["crime"], p:["netflix"], v:"Directors: Moira Demos & Laura Ricciardi", b:"A decade-spanning look at Steven Avery's wrongful-conviction saga in small-town Wisconsin.", badge:null},
+{t:"The Tinder Swindler", y:"2022", g:["crime"], p:["netflix"], v:"Director: Felicity Morris", b:"Women conned out of savings by a man posing as a diamond-dynasty heir team up to track him down.", badge:null},
+{t:"Dirty Money", y:"2018", g:["crime","social"], p:["netflix"], v:"Executive producer: Alex Gibney", b:"An anthology series pulling apart corporate fraud, from payday lenders to Volkswagen's emissions scandal.", badge:null},
+{t:"The Crash", y:"2026", g:["crime"], p:["netflix"], v:null, b:"Revisits a teenager's fatal high-speed collision and the fractured relationships that came apart in its wake.", badge:"New in 2026"},
+{t:"Michael Jackson: The Verdict", y:"2026", g:["crime","biography"], p:["netflix"], v:"Director: Nick Green", b:"A three-part return to the 2005 criminal trial, built from courtroom records and archival coverage.", badge:"New in 2026"},
+{t:"Evil Influencer: The Jodi Hildebrandt Story", y:"2026", g:["crime","social"], p:["netflix"], v:null, b:"How a therapist-turned-parenting-influencer's partnership with a YouTuber curdled into abuse allegations.", badge:"New in 2026"},
+{t:"The Perfect Neighbor", y:"2025", g:["crime"], p:["netflix"], v:null, b:"A neighborhood dispute escalates into a case that makes you look twice at the people next door.", badge:null},
+{t:"The Murder of Rachel Nickell", y:"2026", g:["crime"], p:["netflix"], v:null, b:"A revisit of one of Britain's most notorious cases, set on Wimbledon Common.", badge:"New in 2026"},
+{t:"The Truth and Tragedy of Moriah Wilson", y:"2026", g:["crime","sports"], p:["netflix"], v:null, b:"The rise of a promising gravel cyclist, and the case that cut her career and life short.", badge:"New in 2026"},
+{t:"The Jinx", y:"2015", g:["crime"], p:["hbo"], v:"Director: Andrew Jarecki", b:"A filmmaker's years-long correspondence with real-estate heir Robert Durst ends in one of documentary TV's most infamous moments.", badge:null},
+{t:"McMillions", y:"2020", g:["crime"], p:["hbo"], v:"Directors: James Lee Hernandez & Brian Lazarte", b:"How one man rigged McDonald's Monopoly game for a decade, told through the FBI agents who finally caught on.", badge:null},
+{t:"City of Ghosts", y:"2017", g:["crime","social","history"], p:["prime"], v:"Director: Matthew Heineman", b:"Citizen journalists risk their lives documenting ISIS's occupation of Raqqa, Syria.", badge:null},
+{t:"Buzz", y:"2025", g:["biography"], p:["jiohotstar"], v:null, b:"A tattoo artist's road from hardship to recognition, told by the people who watched it happen.", badge:"JioHotstar original"},
+
+{t:"The Vietnam War", y:"2017", g:["history"], p:["prime"], v:"Directors: Ken Burns & Lynn Novick", b:"An expansive, multi-perspective account of the war built from testimony on every side of it.", badge:"Emmy winner"},
+{t:"Fukushima: A Nuclear Nightmare", y:"2026", g:["history","science"], p:["hbo"], v:"Director: James Jones", b:"A minute-by-minute reconstruction of the 2011 meltdown, told by the plant workers who stayed behind.", badge:"New in 2026"},
+{t:"Chernobyl: The Lost Tapes", y:"2024", g:["history"], p:["hbo"], v:"Director: James Jones", b:"Original Soviet-era footage, much of it never broadcast, rebuilds the disaster and cover-up hour by hour.", badge:null},
+{t:"Dynasty: The Murdochs", y:"2026", g:["history","biography"], p:["netflix"], v:null, b:"The succession fight inside a global media empire, playing out publicly for the family that partly inspired Succession.", badge:"New in 2026"},
+{t:"Pompeii: Out of Time with Tom Hiddleston", y:"2026", g:["history"], p:["disney"], v:"Host: Tom Hiddleston", b:"Hiddleston walks the ash-buried city while new archaeology reframes what happened the day Vesuvius erupted.", badge:"New in 2026"},
+{t:"I Am Not Your Negro", y:"2016", g:["history","social"], p:["prime"], v:"Director: Raoul Peck · Narrated by Samuel L. Jackson", b:"Built from James Baldwin's unfinished final manuscript, tracing the murders of Medgar Evers, Malcolm X and Dr. King.", badge:"Oscar nominee"},
+{t:"The American Experiment", y:"2026", g:["history"], p:["netflix"], v:"Produced by Tom Hanks", b:"A survey of defining chapters in American history, produced with Tom Hanks' Playtone.", badge:"New in 2026"},
+
+{t:"The Last Dance", y:"2020", g:["biography","sports"], p:["netflix"], v:"Director: Jason Hehir", b:"Michael Jordan and the Bulls' last title run, built from footage a crew was quietly given exclusive access to film in 1997–98.", badge:null},
+{t:"Won't You Be My Neighbor?", y:"2018", g:["biography"], p:["hbo"], v:"Director: Morgan Neville", b:"The quiet, deliberate life of Fred Rogers, and why Mister Rogers' Neighborhood mattered more than it looked like it did.", badge:null},
+{t:"20 Feet from Stardom", y:"2013", g:["biography"], p:["netflix"], v:"Director: Morgan Neville", b:"Backup singers who shaped decades of hit records finally step forward from behind the mic.", badge:"Oscar winner"},
+{t:"Amy", y:"2015", g:["biography"], p:["prime"], v:"Director: Asif Kapadia", b:"Amy Winehouse's rise and decline, told almost entirely through her own home footage and lyrics.", badge:"Oscar winner"},
+{t:"Marc by Sofia", y:"2026", g:["biography"], p:["hbo"], v:"Director: Sofia Coppola", b:"An intimate portrait of designer Marc Jacobs' creative process and his recovery from addiction.", badge:"73% on Rotten Tomatoes"},
+{t:"Earth, Wind & Fire: To Be Celestial vs. That's the Weight of the World", y:"2026", g:["biography"], p:["hbo"], v:"Director: Questlove", b:"The funk and soul group's story, centered on founder Maurice White's fusion of music with metaphysics.", badge:"New in 2026"},
+{t:"I Am: Celine Dion", y:"2024", g:["biography"], p:["prime"], v:"Director: Irene Taylor", b:"Celine Dion speaks candidly about living with Stiff Person Syndrome and what performing costs her now.", badge:null},
+{t:"Queen of Chess", y:"2026", g:["biography","sports"], p:["netflix"], v:null, b:"The story of Judit Polgar, the only woman ever to break into chess's top ten.", badge:"New in 2026"},
+{t:"Frida", y:"2024", g:["biography"], p:["prime"], v:"Director: Carla Gutiérrez", b:"Frida Kahlo's life told entirely in her own words, pulled from diaries and letters and set against her paintings.", badge:null},
+
+{t:"Athlete A", y:"2020", g:["sports","social"], p:["netflix"], v:"Directors: Bonni Cohen & Jon Shenk", b:"Journalists and gymnasts expose USA Gymnastics' cover-up of Larry Nassar's abuse.", badge:null},
+{t:"Icarus", y:"2017", g:["sports","science"], p:["netflix"], v:"Director: Bryan Fogel", b:"A filmmaker's personal doping experiment stumbles into exposing Russia's state-run Olympic doping program.", badge:"Oscar winner"},
+{t:"Stephen Curry: Underrated", y:"2023", g:["sports","biography"], p:["apple"], v:"Director: Peter Nicks", b:"Curry's path from a too-small college recruit to redefining how basketball is shot.", badge:null},
+{t:"Dark Wizard", y:"2026", g:["sports"], p:["hbo"], v:null, b:"A profile of Dean Potter, the free-soloing and wingsuit pioneer who pushed climbing into new territory before Alex Honnold.", badge:"100% on Rotten Tomatoes"},
+{t:"100 Foot Wave", y:"2021–", g:["sports","nature"], p:["hbo"], v:"Director: Chris Smith", b:"Big-wave surfers chase, and barely survive, the giants breaking off Nazaré, Portugal.", badge:null},
+{t:"Formula 1: Drive to Survive", y:"2019–", g:["sports"], p:["netflix"], v:null, b:"Season-by-season access to F1's paddock politics, rivalries and crashes.", badge:"Season 7 in 2026"},
+{t:"Mo Farah: No Easy Miles", y:"2026", g:["sports","biography"], p:["netflix"], v:null, b:"The distance runner's career, and the hardship behind it, in his own telling.", badge:"New in 2026"},
+{t:"Untold: The Death & Life of Lamar Odom", y:"2026", g:["sports","biography"], p:["netflix"], v:null, b:"The NBA forward's on-court highs and the near-fatal years that followed them.", badge:"New in 2026"},
+
+{t:"The Social Dilemma", y:"2020", g:["science","social"], p:["netflix"], v:"Director: Jeff Orlowski", b:"Ex-employees of Facebook, Google and Twitter explain how the attention economy is engineered, and why that worries them.", badge:null},
+{t:"Good Night Oppy", y:"2022", g:["science"], p:["prime"], v:"Director: Ryan White", b:"The Mars rover Opportunity was built to last 90 days. It lasted 15 years, and this is the team that never stopped rooting for it.", badge:null},
+{t:"Explained", y:"2018–", g:["science","social"], p:["netflix"], v:null, b:"Short, animation-assisted explainers on everything from the stock market to K-pop, in roughly 20-minute doses.", badge:null},
+{t:"The AI Doc: Or How I Became an Apocaloptimist", y:"2026", g:["science"], p:["peacock"], v:null, b:"A tour through AI's rapid rise, weighing utopian and doomer predictions against what's actually happening.", badge:"New in 2026"},
+
+{t:"Jiro Dreams of Sushi", y:"2011", g:["culture"], p:["prime"], v:"Director: David Gelb", b:"An 85-year-old sushi master's relentless pursuit of perfection, and the succession question hanging over his tiny Tokyo restaurant.", badge:null},
+{t:"Chef's Table", y:"2015–", g:["culture"], p:["netflix"], v:"Director: David Gelb", b:"One chef, one episode, each built around the obsession that defines their kitchen.", badge:null},
+{t:"Tucci in Italy", y:"2021–", g:["culture"], p:["disney"], v:"Host: Stanley Tucci", b:"Tucci eats his way region by region through Italy, mixing food history with family memory.", badge:"Season 2"},
+{t:"Best of the World with Antoni Porowski", y:"2026", g:["culture"], p:["disney"], v:"Host: Antoni Porowski", b:"A city-by-city tour built around the meals, makers and traditions that define each place.", badge:"New in 2026"},
+{t:"Abstract: The Art of Design", y:"2017–", g:["culture"], p:["netflix"], v:null, b:"Profiles of designers working across illustration, architecture, footwear and stage design.", badge:null},
+
+{t:"13th", y:"2016", g:["social","history"], p:["netflix"], v:"Director: Ava DuVernay", b:"Traces a line from the 13th Amendment's slavery loophole to the modern scale of US mass incarceration.", badge:"Oscar nominee"},
+{t:"Blackfish", y:"2013", g:["social","nature"], p:["netflix"], v:"Director: Gabriela Cowperthwaite", b:"The captivity of an orca at SeaWorld, and the trainer deaths that followed it, reshaped how marine parks are regulated.", badge:null},
+{t:"The Act of Killing", y:"2012", g:["social","history"], p:["prime"], v:"Director: Joshua Oppenheimer", b:"Perpetrators of Indonesia's 1965 mass killings re-enact their own crimes for the camera.", badge:"Oscar nominee"},
+{t:"Louis Theroux: Inside the Manosphere", y:"2026", g:["social"], p:["netflix"], v:"Host: Louis Theroux", b:"Theroux embeds with the online communities and influencers driving the manosphere's growth.", badge:"New in 2026"},
+{t:"Stories We Tell", y:"2012", g:["social","biography"], p:["prime"], v:"Director: Sarah Polley", b:"Polley turns the camera on her own family to untangle a secret about her parentage that reshaped how she saw everyone in it.", badge:null},
+{t:"American Factory", y:"2019", g:["social"], p:["netflix"], v:"Directors: Steven Bognar & Julia Reichert", b:"A shuttered Ohio GM plant reopens under Chinese ownership, and two very different work cultures collide on the same floor.", badge:"Oscar winner"}
+];
+
+// ---------- state ----------
+let activeGenres = new Set();
+let activePlatforms = new Set();
+let searchQuery = "";
+let sortMode = "featured";
+
+// ---------- build chips ----------
+const genreChipsEl = document.getElementById('genreChips');
+const platformChipsEl = document.getElementById('platformChips');
+
+function makeChip(key, label, group, icon, color){
+  const btn = document.createElement('button');
+  btn.className = 'chip' + (group==='platform' ? ' platform' : '');
+  btn.setAttribute('aria-pressed','false');
+  btn.dataset.key = key;
+  if(icon){
+    btn.innerHTML = `<svg viewBox="0 0 24 24">${icon}</svg><span>${label}</span>`;
+  } else if(color){
+    btn.innerHTML = `<span class="dot" style="background:${color}"></span><span>${label}</span>`;
+  } else {
+    btn.textContent = label;
+  }
+  btn.addEventListener('click', () => {
+    const set = group==='genre' ? activeGenres : activePlatforms;
+    if(set.has(key)){ set.delete(key); btn.classList.remove('active'); btn.setAttribute('aria-pressed','false'); }
+    else { set.add(key); btn.classList.add('active'); btn.setAttribute('aria-pressed','true'); }
+    render();
+  });
+  return btn;
+}
+
+Object.entries(GENRES).forEach(([key,meta]) => {
+  genreChipsEl.appendChild(makeChip(key, meta.label, 'genre', ICONS[key], null));
+});
+Object.entries(PLATFORMS).forEach(([key,meta]) => {
+  platformChipsEl.appendChild(makeChip(key, meta.label, 'platform', null, meta.color));
+});
+
+// ---------- search & sort ----------
+document.getElementById('search').addEventListener('input', (e) => {
+  searchQuery = e.target.value.trim().toLowerCase();
+  render();
+});
+document.getElementById('sort').addEventListener('change', (e) => {
+  sortMode = e.target.value;
+  render();
+});
+document.getElementById('resetBtn').addEventListener('click', () => {
+  activeGenres.clear();
+  activePlatforms.clear();
+  searchQuery = "";
+  sortMode = "featured";
+  document.getElementById('search').value = "";
+  document.getElementById('sort').value = "featured";
+  document.querySelectorAll('.chip').forEach(c => { c.classList.remove('active'); c.setAttribute('aria-pressed','false'); });
+  render();
+});
+
+// ---------- render ----------
+const grid = document.getElementById('grid');
+const resultsCount = document.getElementById('resultsCount');
+
+function yearNum(y){ return parseInt(y,10) || 0; }
+
+function buildCallNumber(item, index){
+  const gCode = GENRES[item.g[0]].code;
+  const pCode = PLATFORMS[item.p[0]].code;
+  const n = String(index+1).padStart(3,'0');
+  return `${gCode}·${pCode}·${n}`;
+}
+
+function render(){
+  let items = DATA.map((d,i) => ({...d, _idx:i}));
+
+  items = items.filter(d => {
+    const genreOk = activeGenres.size===0 || d.g.some(g => activeGenres.has(g));
+    const platOk = activePlatforms.size===0 || d.p.some(p => activePlatforms.has(p));
+    let searchOk = true;
+    if(searchQuery){
+      const haystack = [d.t, d.b, d.v||"", ...d.g.map(g=>GENRES[g].label), ...d.p.map(p=>PLATFORMS[p].label)].join(" ").toLowerCase();
+      searchOk = haystack.includes(searchQuery);
+    }
+    return genreOk && platOk && searchOk;
+  });
+
+  if(sortMode==='newest') items.sort((a,b) => yearNum(b.y) - yearNum(a.y));
+  else if(sortMode==='az') items.sort((a,b) => a.t.localeCompare(b.t));
+
+  resultsCount.textContent = `Showing ${items.length} of ${DATA.length} entries`;
+
+  grid.innerHTML = "";
+  if(items.length===0){
+    grid.innerHTML = `<div class="empty">No titles match those filters.<br><button id="emptyReset">Clear filters</button></div>`;
+    document.getElementById('emptyReset').addEventListener('click', () => document.getElementById('resetBtn').click());
+    return;
+  }
+
+  items.forEach(d => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.style.borderLeft = `6px solid ${PLATFORMS[d.p[0]].color}`;
+
+    const genreTags = d.g.map(g => `<span class="tag">${ICONS[g] ? `<svg viewBox="0 0 24 24">${ICONS[g]}</svg>` : ''}${GENRES[g].label}</span>`).join('');
+    const platformTags = d.p.map(p => `<span class="tag platform-tag" style="background:${PLATFORMS[p].color}">${PLATFORMS[p].label}</span>`).join('');
+
+    card.innerHTML = `
+      <div class="card-top">
+        <span class="call-number">${buildCallNumber(d, d._idx)}</span>
+        <span class="year">${d.y}</span>
+      </div>
+      <h3>${d.t}</h3>
+      ${d.badge ? `<span class="badge">${d.badge}</span>` : ''}
+      <p class="blurb">${d.b}</p>
+      ${d.v ? `<p class="voice">${d.v}</p>` : ''}
+      <div class="tag-row">${platformTags}${genreTags}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ---------- stats ----------
+document.getElementById('stats').innerHTML = `
+  <div><b>${DATA.length}</b>titles indexed</div>
+  <div><b>${Object.keys(GENRES).length}</b>subjects</div>
+  <div><b>${Object.keys(PLATFORMS).length}</b>services</div>
+`;
+
+render();
+</script>
+</body>
+</html>
